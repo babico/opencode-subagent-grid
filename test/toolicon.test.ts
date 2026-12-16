@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { toolIconKind } from "../src/view/ToolIcon"
+import { toolIconKind } from "../src/view/tool-icons"
 
 test("toolIconKind maps common tool names to icon kinds", () => {
   expect(toolIconKind("bash")).toBe("terminal")

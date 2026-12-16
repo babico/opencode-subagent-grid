@@ -12,7 +12,7 @@ import { normalizeSettings } from "../shared/settings"
 import type { FamilySession } from "../shared/types"
 import { agentDisplayName, buildPaneModel, hasTurnBoundary, modelDisplayName } from "../shared/viewmodel"
 import { Grid } from "../view/Grid"
-import { toolIconKind } from "../view/ToolIcon"
+import { toolIconKind } from "../view/tool-icons"
 
 const PANEL_REFRESH_DEBOUNCE_MS = 200
 const PANEL_STORE_THROTTLE_MS = 150
