@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.superpowers/
+*.tgz
+*.log
+.DS_Store
+.cache/
+*.tsbuildinfo

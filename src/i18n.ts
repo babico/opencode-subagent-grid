@@ -1,0 +1,122 @@
+import type { ViewLabels } from "./shared/types"
+
+export const messages = {
+  en: {
+    "panel.title": "Subagent Grid",
+    "command.toggleGrid": "Subagent Grid: Toggle Panel",
+    "command.openWindow": "Subagent Grid: Open in Window",
+    "menu.open": "Subagent Grid",
+    "window.error": "Could not open Subagent Grid window",
+    "settings.title": "Subagent Grid",
+    "settings.description": "Live subagent grid appearance settings.",
+    "settings.section.layout": "Layout",
+    "settings.section.content": "Content",
+    "settings.showIdle.title": "Show idle subagents",
+    "settings.showIdle.description":
+      "Keep finished subagents in the grid. When off, only main, running and failed panes stay visible.",
+    "settings.maxColumns.title": "Maximum columns",
+    "settings.maxColumns.description": "Upper limit for the automatic grid columns.",
+    "settings.minPaneWidth.title": "Minimum pane width",
+    "settings.minPaneWidth.description": "Narrower containers use fewer columns.",
+    "settings.verbose.title": "Verbose output",
+    "settings.verbose.description":
+      "Show thinking, tool inputs and outputs, and intermediate steps. Off shows compact tool rows only.",
+    "view.reasoning": "Thinking",
+    "view.status.running": "Running",
+    "view.status.idle": "Idle",
+    "view.status.error": "Error",
+    "view.jumpBottom": "Jump to latest output",
+    "view.tool.input": "input",
+    "view.tool.output": "output",
+    "view.tool.errorLabel": "error",
+    "view.main": "MAIN",
+    "view.sub": "SUB",
+    "view.loading": "Loading…",
+    "view.waiting": "Waiting for connection…",
+    "view.unavailable": "Server unavailable",
+    "view.olderHidden": "Older content not shown",
+    "view.truncated": "…truncated",
+    "view.runningHint": "Working…",
+    "view.tool.streaming": "preparing",
+    "view.tool.running": "running",
+    "view.tool.completed": "done",
+    "view.tool.error": "failed",
+    "view.empty": "No subagents yet",
+  },
+  tr: {
+    "panel.title": "Subagent Grid",
+    "command.toggleGrid": "Subagent Grid: Paneli Aç/Kapat",
+    "command.openWindow": "Subagent Grid: Pencerede Aç",
+    "menu.open": "Subagent Grid",
+    "window.error": "Subagent Grid penceresi açılamadı",
+    "settings.title": "Subagent Grid",
+    "settings.description": "Canlı subagent ızgarası görünüm ayarları.",
+    "settings.section.layout": "Yerleşim",
+    "settings.section.content": "İçerik",
+    "settings.showIdle.title": "Boşta subagent'ları göster",
+    "settings.showIdle.description":
+      "Tamamlanan subagent'lar ızgarada kalsın. Kapatılırsa yalnız main, çalışan ve hatalı paneler görünür.",
+    "settings.maxColumns.title": "Maksimum kolon",
+    "settings.maxColumns.description": "Otomatik ızgara kolonları için üst sınır.",
+    "settings.minPaneWidth.title": "Minimum pane genişliği",
+    "settings.minPaneWidth.description": "Daha dar alanlarda daha az kolon kullanılır.",
+    "settings.verbose.title": "Ayrıntılı çıktı (verbose)",
+    "settings.verbose.description":
+      "Düşünme, tool girdi/çıktıları ve ara adımları göster. Kapalıyken yalnız kompakt tool satırları görünür.",
+    "view.reasoning": "Düşünme",
+    "view.status.running": "Çalışıyor",
+    "view.status.idle": "Boşta",
+    "view.status.error": "Hata",
+    "view.jumpBottom": "En son çıktıya git",
+    "view.tool.input": "girdi",
+    "view.tool.output": "çıktı",
+    "view.tool.errorLabel": "hata",
+    "view.main": "ANA",
+    "view.sub": "ALT",
+    "view.loading": "Yükleniyor…",
+    "view.waiting": "Bağlantı bekleniyor…",
+    "view.unavailable": "Sunucu kullanılamıyor",
+    "view.olderHidden": "Daha eski içerik gösterilmiyor",
+    "view.truncated": "…kısaltıldı",
+    "view.runningHint": "Çalışıyor…",
+    "view.tool.streaming": "hazırlanıyor",
+    "view.tool.running": "çalışıyor",
+    "view.tool.completed": "tamamlandı",
+    "view.tool.error": "hata",
+    "view.empty": "Henüz subagent yok",
+  },
+} as const
+
+export type MessageKey = keyof (typeof messages)["en"]
+
+function catalog(locale: string): Record<string, string> {
+  return locale.toLowerCase().startsWith("tr") ? messages.tr : messages.en
+}
+
+export function viewLabels(locale: string): ViewLabels {
+  const current = catalog(locale)
+  const pick = (key: MessageKey) => current[key] ?? messages.en[key]
+  return {
+    main: pick("view.main"),
+    sub: pick("view.sub"),
+    loading: pick("view.loading"),
+    waiting: pick("view.waiting"),
+    unavailable: pick("view.unavailable"),
+    olderHidden: pick("view.olderHidden"),
+    truncated: pick("view.truncated"),
+    runningHint: pick("view.runningHint"),
+    toolStreaming: pick("view.tool.streaming"),
+    toolRunning: pick("view.tool.running"),
+    toolCompleted: pick("view.tool.completed"),
+    toolError: pick("view.tool.error"),
+    toolInput: pick("view.tool.input"),
+    toolOutput: pick("view.tool.output"),
+    toolErrorLabel: pick("view.tool.errorLabel"),
+    reasoning: pick("view.reasoning"),
+    statusRunning: pick("view.status.running"),
+    statusIdle: pick("view.status.idle"),
+    statusError: pick("view.status.error"),
+    jumpBottom: pick("view.jumpBottom"),
+    empty: pick("view.empty"),
+  }
+}

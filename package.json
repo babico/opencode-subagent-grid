@@ -1,0 +1,53 @@
+{
+  "name": "@babico/opencode-subagent-grid",
+  "version": "1.0.0",
+  "description": "Live read-only tiled grid of main and subagent sessions for OpenCode Desktop",
+  "type": "module",
+  "license": "WTFPL",
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Müslüm Barış Korkmazer (babico)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/babico/opencode-subagent-grid.git"
+  },
+  "homepage": "https://github.com/babico/opencode-subagent-grid#readme",
+  "bugs": {
+    "url": "https://github.com/babico/opencode-subagent-grid/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-desktop",
+    "opencode-plugin",
+    "subagent",
+    "subagents",
+    "grid",
+    "sessions",
+    "live"
+  ],
+  "exports": {
+    "./gui-experimental": "./gui-experimental.cjs"
+  },
+  "files": [
+    "gui-experimental.cjs",
+    "src",
+    "assets",
+    "README.md",
+    "README.tr.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build --config vite.standalone.config.ts && node scripts/copy-standalone-assets.mjs && vite build",
+    "build:standalone": "vite build --config vite.standalone.config.ts && node scripts/copy-standalone-assets.mjs",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.4.4",
+    "@types/node": "^24.0.0",
+    "effect": "4.1.0",
+    "solid-js": "^1.9.17",
+    "vite": "^7.3.7",
+    "vite-plugin-solid": "^2.11.10"
+  }
+}
