@@ -1,6 +1,6 @@
 {
   "name": "@babico/opencode-subagent-grid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Live read-only tiled grid of main and subagent sessions for OpenCode Desktop",
   "type": "module",
   "license": "WTFPL",

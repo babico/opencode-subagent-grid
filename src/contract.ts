@@ -7,7 +7,7 @@ export const GridSettingsInput = GridSettingsSchema
 export const GridWindow = Ipc.define({
   // Bumped whenever the input schema changes: the host caches Ipc clients by id across plugin
   // reloads, so an old cached client would keep encoding with the previous schema and drop new fields.
-  id: "opencode-subagent-grid.window.v5",
+  id: "@babico/opencode-subagent-grid.window.v5",
   methods: {
     open: {
       input: Schema.Struct({

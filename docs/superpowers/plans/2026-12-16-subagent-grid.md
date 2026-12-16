@@ -3,7 +3,7 @@
 > **Tarihsel plan notu:** Bu dosya ilk uygulama planıdır; güncel davranış ve kararlar için
 > `docs/superpowers/specs/2026-12-16-subagent-grid-design.md` ve `README.md` esas alınır.
 > Uygulamada değişen başlıca noktalar: `fontSize`/ölçek ayarı tamamen kaldırıldı (yerine
-> verbose ayarı var); Ipc id `opencode-subagent-grid.window.v5`; layout `grid-template-columns`
+> verbose ayarı var); Ipc id `@babico/opencode-subagent-grid.window.v5`; layout `grid-template-columns`
 > yerine flex satırlar (`tileRows`); ayarlar 4 satır (showIdle, verbose, maxColumns,
 > minPaneWidth); tema desteği plugin tema stilleri + `data-theme`/`data-color-scheme` içerir.
 

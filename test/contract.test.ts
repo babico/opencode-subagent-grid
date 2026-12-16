@@ -4,7 +4,7 @@ import { GridSettingsInput, GridWindow } from "../src/contract"
 import { GridSettingsSchema } from "../src/definition"
 
 test("GridWindow ipc id is bumped with schema changes", () => {
-  expect(GridWindow.id).toBe("opencode-subagent-grid.window.v5")
+  expect(GridWindow.id).toBe("@babico/opencode-subagent-grid.window.v5")
 })
 
 test("definition store schema and IPC input schema share the same fields", () => {
