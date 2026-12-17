@@ -150,7 +150,7 @@ function mapToolStatus(status: unknown): ToolStatus {
   return "completed"
 }
 
-const DETAIL_FIELDS = ["command", "filePath", "path", "pattern", "url", "description", "query", "prompt", "title"]
+const DETAIL_FIELDS = ["command", "filePath", "path", "pattern", "url", "description", "query", "title"]
 
 export function toolDetail(input: unknown): string | undefined {
   let value: string | undefined

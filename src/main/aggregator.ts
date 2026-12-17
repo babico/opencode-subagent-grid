@@ -558,6 +558,20 @@ export function createAggregator(options: AggregatorOptions): Aggregator {
     running = new Set(Object.keys(active ?? {}))
   }
 
+  function resetFamilyState(): void {
+    family = []
+    messages.clear()
+    live.clear()
+    liveVersion.clear()
+    paneCache.clear()
+    olderHidden.clear()
+    latestVersion.clear()
+    running.clear()
+    dirty.clear()
+    cancelThrottle()
+    pruneCatalogs()
+  }
+
   function pruneCaches(): void {
     const ids = new Set(family.map((session) => session.id))
     for (const id of [...messages.keys()]) if (!ids.has(id)) messages.delete(id)
@@ -638,7 +652,18 @@ export function createAggregator(options: AggregatorOptions): Aggregator {
       if (directory && !modelCatalog.has(directory)) await syncModels([info], signal)
       if (disposed || epoch !== streamEpoch) return
       emitNow()
-    } catch {
+    } catch (error) {
+      if (disposed || epoch !== streamEpoch) return
+      if (isNotFoundError(error)) {
+        if (sessionID === rootID) {
+          resetFamilyState()
+          conn = "unavailable"
+          emitNow()
+          scheduleReconnect()
+          return
+        }
+        scheduleFamily()
+      }
       // Transient pane refresh errors are ignored; the stream lifecycle handles reconnects.
     }
   }
@@ -725,9 +750,18 @@ export function createAggregator(options: AggregatorOptions): Aggregator {
         rememberMessages(session.id, turn.messages)
         olderHidden.set(session.id, turn.olderContentHidden)
       }
+      conn = "connected"
+      resyncFailures = 0
       emitNow()
-    } catch {
-      // Family reconciliation failures are retried on the next family event or reconnect.
+    } catch (error) {
+      if (disposed || epoch !== streamEpoch) return
+      if (isNotFoundError(error)) {
+        resetFamilyState()
+        conn = "unavailable"
+        emitNow()
+        scheduleReconnect()
+      }
+      // Other family reconciliation failures are retried on the next family event or reconnect.
     }
   }
 

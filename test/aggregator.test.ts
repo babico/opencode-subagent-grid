@@ -759,6 +759,33 @@ test("aggregator: missing root session turns into unavailable instead of waiting
   aggregator.dispose()
 })
 
+test("aggregator: deleted root turns unavailable and recovers when the root returns", async () => {
+  const fixture = baseFixture()
+  const rootSession = fixture.sessions[0]!
+  const { sched, fake, aggregator, last } = setup({ fixture })
+  await aggregator.start()
+  await flush()
+  expect(last().connection).toBe("connected")
+  expect(last().panes.length).toBeGreaterThan(0)
+
+  fake.removeSession("root")
+  fake.emit({ type: "session.deleted", data: { sessionID: "root" } })
+  await flush()
+  sched.advance(150)
+  await flush()
+  expect(last().connection).toBe("unavailable")
+  expect(last().panes).toEqual([])
+
+  fake.addSession(rootSession)
+  fake.emit({ type: "session.created", data: { sessionID: "root" } })
+  await flush()
+  sched.advance(150)
+  await flush()
+  expect(last().connection).toBe("connected")
+  expect(last().panes.map((pane) => pane.sessionID)).toContain("root")
+  aggregator.dispose()
+})
+
 test("aggregator: events for sessions outside the family are ignored", async () => {
   const { sched, fake, aggregator, last } = setup()
   await aggregator.start()

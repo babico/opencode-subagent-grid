@@ -5,6 +5,12 @@ test("exact square breakpoints with roomy width", () => {
   expect([1, 2, 3, 4, 5, 9, 10, 13].map((n) => tileColumns(n, 1400))).toEqual([1, 2, 2, 2, 3, 3, 4, 4])
 })
 
+test("tileColumns accounts for inter-pane gaps when enforcing minPaneWidth", () => {
+  expect(tileColumns(16, 1600, 400, 4, 0)).toBe(4)
+  expect(tileColumns(16, 1600, 400, 4, 8)).toBe(3)
+  expect(tileRows(16, 1600, 400, 4, 8)).toEqual([3, 3, 3, 3, 2, 2])
+})
+
 test("narrow/zero width falls back to one column", () => {
   expect(tileColumns(5, 0)).toBe(1)
   expect(tileColumns(5, 100)).toBe(1)

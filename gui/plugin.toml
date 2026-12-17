@@ -1,0 +1,42 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "babico-opencode-subagent-grid"
+name = "Subagent Grid"
+version = "2.0.0"
+contract = "1.14"
+description = "Live read-only tiled grid of main and subagent sessions for OpenCode Desktop"
+capabilities = ["windows"]
+authors = ["Müslüm Barış Korkmazer (babico)"]
+homepage = "https://github.com/babico/opencode-subagent-grid#readme"
+license = "WTFPL"
+
+[[stores]]
+name = "settings"
+scope = "global"
+
+[[settings_search]]
+id = "osg-show-idle"
+page = "subagent-grid"
+title = "Show idle subagents"
+description = "Keep finished subagents in the grid. When off, only main, running and failed panes stay visible."
+keywords = "subagent grid idle show hide"
+
+[[settings_search]]
+id = "osg-verbose"
+page = "subagent-grid"
+title = "Verbose output"
+description = "Show thinking, tool inputs and outputs, and intermediate steps. Off shows compact tool rows only."
+keywords = "subagent grid verbose details thinking tool input output"
+
+[[settings_search]]
+id = "osg-max-columns"
+page = "subagent-grid"
+title = "Maximum columns"
+description = "Upper limit for the automatic grid columns."
+keywords = "subagent grid columns layout tile"
+
+[[settings_search]]
+id = "osg-min-pane-width"
+page = "subagent-grid"
+title = "Minimum pane width"
+description = "Narrower containers use fewer columns."
+keywords = "subagent grid pane width layout tile"

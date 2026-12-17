@@ -1,5 +1,3 @@
-import type { ViewLabels } from "./shared/types"
-
 export const messages = {
   en: {
     "panel.title": "Subagent Grid",
@@ -25,7 +23,6 @@ export const messages = {
     "view.status.running": "Running",
     "view.status.idle": "Idle",
     "view.status.error": "Error",
-    "view.jumpBottom": "Jump to latest output",
     "view.tool.input": "input",
     "view.tool.output": "output",
     "view.tool.errorLabel": "error",
@@ -42,6 +39,7 @@ export const messages = {
     "view.tool.completed": "done",
     "view.tool.error": "failed",
     "view.empty": "No subagents yet",
+    "view.noSession": "Open a session to view the subagent grid.",
   },
   tr: {
     "panel.title": "Subagent Grid",
@@ -67,7 +65,6 @@ export const messages = {
     "view.status.running": "Çalışıyor",
     "view.status.idle": "Boşta",
     "view.status.error": "Hata",
-    "view.jumpBottom": "En son çıktıya git",
     "view.tool.input": "girdi",
     "view.tool.output": "çıktı",
     "view.tool.errorLabel": "hata",
@@ -84,39 +81,6 @@ export const messages = {
     "view.tool.completed": "tamamlandı",
     "view.tool.error": "hata",
     "view.empty": "Henüz subagent yok",
+    "view.noSession": "Subagent ızgarasını görmek için bir oturum aç.",
   },
 } as const
-
-export type MessageKey = keyof (typeof messages)["en"]
-
-function catalog(locale: string): Record<string, string> {
-  return locale.toLowerCase().startsWith("tr") ? messages.tr : messages.en
-}
-
-export function viewLabels(locale: string): ViewLabels {
-  const current = catalog(locale)
-  const pick = (key: MessageKey) => current[key] ?? messages.en[key]
-  return {
-    main: pick("view.main"),
-    sub: pick("view.sub"),
-    loading: pick("view.loading"),
-    waiting: pick("view.waiting"),
-    unavailable: pick("view.unavailable"),
-    olderHidden: pick("view.olderHidden"),
-    truncated: pick("view.truncated"),
-    runningHint: pick("view.runningHint"),
-    toolStreaming: pick("view.tool.streaming"),
-    toolRunning: pick("view.tool.running"),
-    toolCompleted: pick("view.tool.completed"),
-    toolError: pick("view.tool.error"),
-    toolInput: pick("view.tool.input"),
-    toolOutput: pick("view.tool.output"),
-    toolErrorLabel: pick("view.tool.errorLabel"),
-    reasoning: pick("view.reasoning"),
-    statusRunning: pick("view.status.running"),
-    statusIdle: pick("view.status.idle"),
-    statusError: pick("view.status.error"),
-    jumpBottom: pick("view.jumpBottom"),
-    empty: pick("view.empty"),
-  }
-}
