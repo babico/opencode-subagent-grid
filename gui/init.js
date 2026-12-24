@@ -2384,6 +2384,7 @@ ${session.id}`;
     icon: "grid",
     order: 30,
     width: 560,
+    launcher: false,
     render: (view, props) => {
       const version = [
         redraw.Version(),

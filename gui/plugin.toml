@@ -1,7 +1,7 @@
 #:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
 id = "babico-opencode-subagent-grid"
 name = "Subagent Grid"
-version = "2.0.0"
+version = "2.0.1"
 contract = "1.14"
 description = "Live read-only tiled grid of main and subagent sessions for OpenCode Desktop"
 capabilities = ["windows"]

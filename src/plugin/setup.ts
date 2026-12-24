@@ -433,6 +433,7 @@ export function setupGridPlugin(ctx: any, ui: any): void {
     icon: "grid",
     order: 30,
     width: 560,
+    launcher: false,
     render: (view: any, props: any) => {
       const version = [
         redraw.Version(),

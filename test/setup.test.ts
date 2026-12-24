@@ -231,6 +231,7 @@ test("setup registers Rune 2.6 V2 contributions and renders panel/window/setting
   await flush()
 
   expect(host.contributions.panel?.id).toBe("grid")
+  expect(host.contributions.panel?.launcher).toBe(false)
   expect(host.contributions.window?.id).toBe("grid")
   expect(host.contributions.settingsPage?.id).toBe("subagent-grid")
   expect(Object.keys(host.contributions.commands).sort()).toEqual(["open-grid-window", "toggle-grid"])
