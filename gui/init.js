@@ -339,6 +339,8 @@ function buildPaneModel(input) {
 // src/main/aggregator.ts
 var MAX_CONCURRENCY = 6;
 var CATALOG_TTL_MS = 60000;
+var MAX_LIVE_REASONING_CHARS = 16000;
+var MAX_LIVE_TOOL_INPUT_CHARS = 8000;
 function createAggregator(options) {
   let api = options.api;
   const rootID = options.rootID;
@@ -624,13 +626,14 @@ function createAggregator(options) {
         if (typeof data.delta !== "string")
           return;
         const state = liveFor(sessionID);
-        state.reasoning.set(messageID, (state.reasoning.get(messageID) ?? "") + data.delta);
+        const next = (state.reasoning.get(messageID) ?? "") + data.delta;
+        state.reasoning.set(messageID, next.length > MAX_LIVE_REASONING_CHARS ? next.slice(0, MAX_LIVE_REASONING_CHARS) : next);
         return;
       }
       case "session.reasoning.ended": {
         const state = liveFor(sessionID);
-        const text = typeof data.text === "string" ? data.text : state.reasoning.get(messageID) ?? "";
-        state.reasoning.set(messageID, text);
+        const raw = typeof data.text === "string" ? data.text : state.reasoning.get(messageID) ?? "";
+        state.reasoning.set(messageID, raw.length > MAX_LIVE_REASONING_CHARS ? raw.slice(0, MAX_LIVE_REASONING_CHARS) : raw);
         return;
       }
       case "session.tool.input.started": {
@@ -655,7 +658,8 @@ function createAggregator(options) {
           state.toolInput.set(messageID, tools);
         }
         const entry = tools.get(data.id) ?? { name: "tool", text: "" };
-        entry.text += data.delta;
+        const next = entry.text + data.delta;
+        entry.text = next.length > MAX_LIVE_TOOL_INPUT_CHARS ? next.slice(0, MAX_LIVE_TOOL_INPUT_CHARS) : next;
         tools.set(data.id, entry);
         return;
       }
@@ -669,8 +673,9 @@ function createAggregator(options) {
           state.toolInput.set(messageID, tools);
         }
         const entry = tools.get(data.id) ?? { name: "tool", text: "" };
-        if (typeof data.text === "string")
-          entry.text = data.text;
+        if (typeof data.text === "string") {
+          entry.text = data.text.length > MAX_LIVE_TOOL_INPUT_CHARS ? data.text.slice(0, MAX_LIVE_TOOL_INPUT_CHARS) : data.text;
+        }
         tools.set(data.id, entry);
       }
     }
@@ -1595,25 +1600,58 @@ function toolStatusKey(status) {
     return "view.tool.error";
   return "view.tool.completed";
 }
+function isWhitespaceCode(code) {
+  return code === 32 || code === 9 || code === 10 || code === 13;
+}
 function breakLongRuns(text, maxChars) {
-  if (!Number.isFinite(maxChars) || maxChars < 8)
+  if (!Number.isFinite(maxChars) || maxChars < 8 || text.length <= maxChars)
     return text;
-  let out = "";
   let run = 0;
-  for (const char of text) {
-    out += char;
-    if (char === `
-` || char === " " || char === "\t") {
+  let hasLongRun = false;
+  for (let i = 0;i < text.length; i++) {
+    if (isWhitespaceCode(text.charCodeAt(i))) {
       run = 0;
       continue;
     }
     run++;
-    if (run >= maxChars) {
-      out += "​";
-      run = 0;
+    if (run > maxChars) {
+      hasLongRun = true;
+      break;
     }
   }
-  return out;
+  if (!hasLongRun)
+    return text;
+  const parts = [];
+  let index = 0;
+  const length = text.length;
+  while (index < length) {
+    if (isWhitespaceCode(text.charCodeAt(index))) {
+      let end2 = index + 1;
+      while (end2 < length && isWhitespaceCode(text.charCodeAt(end2)))
+        end2++;
+      parts.push(text.slice(index, end2));
+      index = end2;
+      continue;
+    }
+    let end = index + 1;
+    while (end < length && !isWhitespaceCode(text.charCodeAt(end)))
+      end++;
+    const runLength = end - index;
+    if (runLength > maxChars) {
+      let pos = index;
+      while (pos < end) {
+        if (pos > index)
+          parts.push("​");
+        const next = Math.min(end, pos + maxChars);
+        parts.push(text.slice(pos, next));
+        pos = next;
+      }
+    } else {
+      parts.push(text.slice(index, end));
+    }
+    index = end;
+  }
+  return parts.join("");
 }
 function renderToolBlock(ui, id, label, text, error, maxChars) {
   const displayText = breakLongRuns(text, maxChars);

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { messages } from "../src/i18n"
-import { renderGrid, renderSettings, toolIconName, toolTitle } from "../src/plugin/view"
+import { breakLongRuns, renderGrid, renderSettings, toolIconName, toolTitle } from "../src/plugin/view"
 import { DEFAULT_GRID_SETTINGS } from "../src/shared/settings"
 import type { GridSettings, PaneModel, OutputItem } from "../src/shared/types"
 
@@ -198,6 +198,19 @@ test("single pane fills row width and long unbroken tool output gets break oppor
   const segments = outputText.split("\u200b").filter((segment: string) => segment.length > 0)
   expect(segments.length).toBeGreaterThan(1)
   expect(segments.every((segment: string) => segment.length <= 50)).toBe(true)
+})
+
+test("breakLongRuns splits long unbroken runs linearly and leaves short text untouched", () => {
+  const short = "hello world"
+  expect(breakLongRuns(short, 80)).toBe(short)
+  const spaceRuns = "a".repeat(30) + " " + "b".repeat(80)
+  expect(breakLongRuns(spaceRuns, 20)).toBe("a".repeat(20) + "\u200b" + "a".repeat(10) + " " + "b".repeat(20) + "\u200b" + "b".repeat(20) + "\u200b" + "b".repeat(20) + "\u200b" + "b".repeat(20))
+  const huge = "x".repeat(16000)
+  const broken = breakLongRuns(huge, 80)
+  const segments = broken.split("\u200b")
+  expect(segments).toHaveLength(200)
+  expect(segments.every((segment) => segment.length === 80)).toBe(true)
+  expect(broken.replaceAll("\u200b", "")).toBe(huge)
 })
 
 test("empty and connection states render labels without relying on color", () => {

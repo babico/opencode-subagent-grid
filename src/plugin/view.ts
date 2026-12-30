@@ -76,23 +76,56 @@ function toolStatusKey(status: ToolStatus): string {
   return "view.tool.completed"
 }
 
-function breakLongRuns(text: string, maxChars: number): string {
-  if (!Number.isFinite(maxChars) || maxChars < 8) return text
-  let out = ""
+function isWhitespaceCode(code: number): boolean {
+  return code === 32 || code === 9 || code === 10 || code === 13
+}
+
+export function breakLongRuns(text: string, maxChars: number): string {
+  if (!Number.isFinite(maxChars) || maxChars < 8 || text.length <= maxChars) return text
+
   let run = 0
-  for (const char of text) {
-    out += char
-    if (char === "\n" || char === " " || char === "\t") {
+  let hasLongRun = false
+  for (let i = 0; i < text.length; i++) {
+    if (isWhitespaceCode(text.charCodeAt(i))) {
       run = 0
       continue
     }
     run++
-    if (run >= maxChars) {
-      out += "\u200b"
-      run = 0
+    if (run > maxChars) {
+      hasLongRun = true
+      break
     }
   }
-  return out
+  if (!hasLongRun) return text
+
+  const parts: string[] = []
+  let index = 0
+  const length = text.length
+  while (index < length) {
+    if (isWhitespaceCode(text.charCodeAt(index))) {
+      let end = index + 1
+      while (end < length && isWhitespaceCode(text.charCodeAt(end))) end++
+      parts.push(text.slice(index, end))
+      index = end
+      continue
+    }
+    let end = index + 1
+    while (end < length && !isWhitespaceCode(text.charCodeAt(end))) end++
+    const runLength = end - index
+    if (runLength > maxChars) {
+      let pos = index
+      while (pos < end) {
+        if (pos > index) parts.push("\u200b")
+        const next = Math.min(end, pos + maxChars)
+        parts.push(text.slice(pos, next))
+        pos = next
+      }
+    } else {
+      parts.push(text.slice(index, end))
+    }
+    index = end
+  }
+  return parts.join("")
 }
 
 function renderToolBlock(

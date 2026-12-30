@@ -191,7 +191,7 @@ bun test
 bun run build
 ```
 
-- `bun test` — 11 dosyada 74 test / 1.848 assertion (aggregator, family, viewmodel, settings, tiling, host-api, setup, view, manifest, i18n, toolicon).
+- `bun test` — 11 dosyada 75 test / 1.853 assertion (aggregator, family, viewmodel, settings, tiling, host-api, setup, view, manifest, i18n, toolicon).
 - `bun run build:standalone` — `src/plugin/init.ts` dosyasını `gui/init.js` olarak paketler (CommonJS; `@opencode/plugin` ve `@opencode/ui` host modülleri external kalır). Ayrı/standalone pencere aynı bundle tarafından `AddWindow` ile çizildiğinden ayrı bir Electron renderer build'i yoktur.
 - `bun run build` — `build:standalone` takma adı.
 - `npm pack --dry-run` — npm tarball'ını doğrular (`gui`, `src`, `assets`, iki README ve `LICENSE` dahil; test veya `node_modules` yok).

@@ -72,6 +72,8 @@ type TurnResult = {
 
 const MAX_CONCURRENCY = 6
 const CATALOG_TTL_MS = 60_000
+const MAX_LIVE_REASONING_CHARS = 16_000
+const MAX_LIVE_TOOL_INPUT_CHARS = 8_000
 
 type LiveToolInput = {
   name: string
@@ -381,13 +383,20 @@ export function createAggregator(options: AggregatorOptions): Aggregator {
       case "session.reasoning.delta": {
         if (typeof data.delta !== "string") return
         const state = liveFor(sessionID)
-        state.reasoning.set(messageID, (state.reasoning.get(messageID) ?? "") + data.delta)
+        const next = (state.reasoning.get(messageID) ?? "") + data.delta
+        state.reasoning.set(
+          messageID,
+          next.length > MAX_LIVE_REASONING_CHARS ? next.slice(0, MAX_LIVE_REASONING_CHARS) : next,
+        )
         return
       }
       case "session.reasoning.ended": {
         const state = liveFor(sessionID)
-        const text = typeof data.text === "string" ? data.text : (state.reasoning.get(messageID) ?? "")
-        state.reasoning.set(messageID, text)
+        const raw = typeof data.text === "string" ? data.text : (state.reasoning.get(messageID) ?? "")
+        state.reasoning.set(
+          messageID,
+          raw.length > MAX_LIVE_REASONING_CHARS ? raw.slice(0, MAX_LIVE_REASONING_CHARS) : raw,
+        )
         return
       }
       case "session.tool.input.started": {
@@ -410,7 +419,8 @@ export function createAggregator(options: AggregatorOptions): Aggregator {
           state.toolInput.set(messageID, tools)
         }
         const entry = tools.get(data.id) ?? { name: "tool", text: "" }
-        entry.text += data.delta
+        const next = entry.text + data.delta
+        entry.text = next.length > MAX_LIVE_TOOL_INPUT_CHARS ? next.slice(0, MAX_LIVE_TOOL_INPUT_CHARS) : next
         tools.set(data.id, entry)
         return
       }
@@ -423,7 +433,12 @@ export function createAggregator(options: AggregatorOptions): Aggregator {
           state.toolInput.set(messageID, tools)
         }
         const entry = tools.get(data.id) ?? { name: "tool", text: "" }
-        if (typeof data.text === "string") entry.text = data.text
+        if (typeof data.text === "string") {
+          entry.text =
+            data.text.length > MAX_LIVE_TOOL_INPUT_CHARS
+              ? data.text.slice(0, MAX_LIVE_TOOL_INPUT_CHARS)
+              : data.text
+        }
         tools.set(data.id, entry)
       }
     }
